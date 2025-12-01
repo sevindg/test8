@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест: Физическая культура и профессиональное здоровье</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0f7fa, #e3f0f5);
+            color: #2c3e50;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.07);
+            overflow: hidden;
+        }
+        header {
+            background: linear-gradient(120deg, #3498db, #1abc9c);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+        h1 { font-size: 1.65rem; margin-bottom: 6px; font-weight: 600; }
+        .subtitle { font-weight: 300; opacity: 0.95; font-size: 1.05rem; }
+        .test-area { padding: 30px; }
+        .question-container { margin-bottom: 30px; }
+        .question-number { font-weight: bold; color: #2980b9; font-size: 1.2rem; margin-bottom: 10px; }
+        .question-text { font-size: 1.25rem; margin-bottom: 20px; line-height: 1.5; }
+        .options { display: flex; flex-direction: column; gap: 12px; }
+        .option {
+            display: flex; align-items: center; padding: 14px 20px;
+            background: #f8fbfd;
+            border: 2px solid #d6eaf8;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+        .option:hover { background: #eef7fc; border-color: #aad6ed; }
+        .option.selected { background: #ddeff9; border-color: #3498db; }
+        .option input { margin-right: 12px; transform: scale(1.2); }
+        .controls { display: flex; justify-content: space-between; margin-top: 30px; }
+        button {
+            padding: 12px 28px; font-size: 1rem; font-weight: 600; border: none;
+            border-radius: 8px; cursor: pointer; transition: background 0.3s, transform 0.1s;
+        }
+        button:active { transform: scale(0.98); }
+        #prev-btn { background: #95a5a6; color: white; }
+        #prev-btn:hover { background: #7f8c8d; }
+        #next-btn, #submit-btn { background: #3498db; color: white; }
+        #next-btn:hover, #submit-btn:hover { background: #2980b9; }
+        #submit-btn { display: none; }
+        .result { text-align: center; padding: 40px 30px; display: none; }
+        .result h2 { font-size: 2rem; margin-bottom: 20px; color: #155a7e; }
+        .score { font-size: 1.5rem; font-weight: bold; margin: 20px 0; color: #2c3e50; }
+        .feedback {
+            font-size: 1.1rem; margin-top: 25px; padding: 18px;
+            background: #e8f4f8; border-radius: 8px; color: #0d4a6b;
+            border-left: 4px solid #3498db; display: none;
+        }
+        .feedback.show { display: block; }
+
+        @media (max-width: 600px) {
+            .controls { flex-direction: column; gap: 10px; }
+            button { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Физическая культура и здоровье</h1>
+            <p class="subtitle">Поддержание работоспособности в ИИ-профессии</p>
+        </header>
+
+        <div class="test-area" id="test-area">
+            <div class="question-container" id="question-container"></div>
+            <div class="controls">
+                <button id="prev-btn" disabled>← Назад</button>
+                <button id="next-btn">Далее →</button>
+                <button id="submit-btn">Завершить тест</button>
+            </div>
+        </div>
+
+        <div class="result" id="result">
+            <h2>Тест завершён!</h2>
+            <div class="score">Ваш результат: <span id="score-value">0</span> из 10</div>
+            <div class="feedback" id="feedback"></div>
+        </div>
+    </div>
+
+    <script>
+        // Fisher-Yates shuffle
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        const questions = [
+            {
+                text: "Что является основной целью использования средств физической культуры в профессиональной деятельности?",
+                options: [
+                    "Повышение соревновательных результатов",
+                    "Сохранение и укрепление здоровья, профилактика утомления и профессионального стресса",
+                    "Участие в спортивных соревнованиях",
+                    "Улучшение внешнего вида"
+                ],
+                correct: 1
+            },
+            {
+                text: "Что относится к основным методам сохранения здоровья специалиста в сфере ИИ?",
+                options: [
+                    "Длительное непрерывное сидение",
+                    "Рациональная организация труда и физической активности",
+                    "Полное исключение движения",
+                    "Работа без отдыха"
+                ],
+                correct: 1
+            },
+            {
+                text: "Какая привычка способствует профилактике профессионального выгорания?",
+                options: [
+                    "Игнорирование отдыха",
+                    "Регулярные физические упражнения",
+                    "Работа без перерывов",
+                    "Чрезмерные нагрузки"
+                ],
+                correct: 1
+            },
+            {
+                text: "Что относится к стрессовым факторам в профессиональной деятельности ИТ-специалиста?",
+                options: [
+                    "Физическая активность",
+                    "Длительная работа за компьютером и высокая информационная нагрузка",
+                    "Свободный график",
+                    "Физическая тренировка"
+                ],
+                correct: 1
+            },
+            {
+                text: "Что включает в себя план физической активности?",
+                options: [
+                    "Только выполнение силовых упражнений",
+                    "Регулярные упражнения, подбор нагрузки и режим восстановления",
+                    "Только растяжку",
+                    "Только отдых"
+                ],
+                correct: 1
+            },
+            {
+                text: "Какое действие способствует укреплению профессионального здоровья?",
+                options: [
+                    "Полное отсутствие двигательной активности",
+                    "Организация рабочего места с учётом эргономики",
+                    "Увеличение рабочего времени",
+                    "Игнорирование физического состояния"
+                ],
+                correct: 1
+            },
+            {
+                text: "Что может стать последствием недостатка физической активности?",
+                options: [
+                    "Улучшение работоспособности",
+                    "Снижение концентрации и продуктивности",
+                    "Повышение иммунитета",
+                    "Увеличение физической выносливости"
+                ],
+                correct: 1
+            },
+            {
+                text: "Какое действие позволяет адаптироваться к профессиональным нагрузкам?",
+                options: [
+                    "Регулярная смена положения тела и отдых для глаз",
+                    "Нерегулярный сон",
+                    "Отсутствие перерывов в работе",
+                    "Работа в одном положении весь день"
+                ],
+                correct: 0
+            },
+            {
+                text: "Что способствует снижению усталости и сохранению работоспособности?",
+                options: [
+                    "Плохая организация режима дня",
+                    "Средства физической культуры и активные перерывы",
+                    "Непрерывная работа",
+                    "Монотонные нагрузки"
+                ],
+                correct: 1
+            },
+            {
+                text: "Какой вывод соответствует профессиональной заботе о здоровье?",
+                options: [
+                    "Физическая активность не влияет на работу",
+                    "Здоровье специалиста является важным ресурсом для профессионального развития и эффективности",
+                    "Организм не требует восстановления",
+                    "Нужно работать без отдыха"
+                ],
+                correct: 1
+            }
+        ];
+
+        let currentQuestion = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+
+        const questionContainer = document.getElementById('question-container');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const testArea = document.getElementById('test-area');
+        const resultDiv = document.getElementById('result');
+        const scoreValue = document.getElementById('score-value');
+        const feedbackDiv = document.getElementById('feedback');
+
+        // Перемешиваем один раз при загрузке
+        const shuffledQuestions = questions.map(q => {
+            const indices = [...Array(q.options.length).keys()];
+            const shuffledIndices = shuffleArray(indices);
+            const shuffledOptions = shuffledIndices.map(i => q.options[i]);
+            const newCorrectIndex = shuffledIndices.indexOf(q.correct);
+            return {
+                text: q.text,
+                options: shuffledOptions,
+                correctIndex: newCorrectIndex,
+                correctText: q.options[q.correct]
+            };
+        });
+
+        function renderQuestion(index) {
+            const q = shuffledQuestions[index];
+            let optionsHTML = q.options.map((opt, i) => `
+                <label class="option ${userAnswers[index] === opt ? 'selected' : ''}">
+                    <input type="radio" name="answer" value="${opt}" 
+                        ${userAnswers[index] === opt ? 'checked' : ''}>
+                    ${String.fromCharCode(65 + i)}. ${opt}
+                </label>
+            `).join('');
+
+            questionContainer.innerHTML = `
+                <div class="question-number">Вопрос ${index + 1} из ${shuffledQuestions.length}</div>
+                <div class="question-text">${q.text}</div>
+                <div class="options">${optionsHTML}</div>
+            `;
+
+            document.querySelectorAll('.option').forEach((opt, i) => {
+                const input = opt.querySelector('input');
+                if (input) {
+                    opt.addEventListener('click', () => {
+                        userAnswers[index] = q.options[i];
+                        document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+                        opt.classList.add('selected');
+                        input.checked = true;
+                    });
+                }
+            });
+
+            prevBtn.disabled = index === 0;
+            if (index === shuffledQuestions.length - 1) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'inline-block';
+            } else {
+                nextBtn.style.display = 'inline-block';
+                submitBtn.style.display = 'none';
+            }
+        }
+
+        function showResult() {
+            let score = 0;
+            for (let i = 0; i < shuffledQuestions.length; i++) {
+                if (userAnswers[i] === shuffledQuestions[i].correctText) score++;
+            }
+
+            testArea.style.display = 'none';
+            resultDiv.style.display = 'block';
+            scoreValue.textContent = score;
+
+            let feedback = '';
+            if (score === 10) {
+                feedback = "Замечательно! Вы понимаете, что здоровье — не роскошь, а профессиональный ресурс. Ваши знания о балансе труда, отдыха и движения — основа устойчивой продуктивности даже в интенсивных ИИ-проектах.";
+            } else if (score >= 8) {
+                feedback = "Отлично! Вы уверенно разбираетесь в принципах сохранения здоровья. Попробуйте внедрить практики: правило 20-20-20 (каждые 20 мин — 20 сек на объект в 6 м), microbreaks каждые 50 мин, и 150 мин умеренной активности в неделю (ВОЗ).";
+            } else if (score >= 6) {
+                feedback = "Хорошо. Основные идеи вам понятны. Обратите внимание на эргономику: монитор на уровне глаз, локти под 90°, ступни на полу. Даже 5-минутная разминка каждый час повышает фокус на 15% (исследования Cornell University).";
+            } else if (score >= 4) {
+                feedback = "Удовлетворительно. Напомним: 8 часов сидения = риск, сравнимый с курением. Запустите таймер на 50/10 (50 мин работы — 10 мин разминки), используйте приложения (StandApp, Workrave), делайте упражнения для шеи и спины 2× в день.";
+            } else {
+                feedback = "Результат требует внимания. Помните: мозг — орган, зависящий от кровотока. 20-минутная прогулка повышает когнитивные функции на 10–15%. Начните с малого: встаньте, потянитесь, сделайте 5 глубоких вдохов — прямо сейчас.";
+            }
+            feedbackDiv.textContent = feedback;
+            feedbackDiv.classList.add('show');
+        }
+
+        // Инициализация
+        renderQuestion(currentQuestion);
+
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion(currentQuestion);
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentQuestion < shuffledQuestions.length - 1) {
+                currentQuestion++;
+                renderQuestion(currentQuestion);
+            }
+        });
+
+        submitBtn.addEventListener('click', () => {
+            const unanswered = userAnswers.filter(a => a === null).length;
+            if (unanswered > 0) {
+                const proceed = confirm(`Осталось ${unanswered} вопросов без ответа. Завершить тест?`);
+                if (!proceed) return;
+            }
+            showResult();
+        });
+    </script>
+</body>
+</html>
